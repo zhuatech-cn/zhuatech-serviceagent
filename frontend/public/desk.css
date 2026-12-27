@@ -108,3 +108,15 @@ body:has(#case-panel[open]) {overflow:hidden}
 #desk-export{font-size:13px;line-height:1.4;white-space:nowrap}
 #desk-export:disabled{opacity:.6;cursor:not-allowed}
 #desk-export:focus-visible{outline:2px solid #2469e6;outline-offset:1px}
+
+#case-panel .case-compare{margin:12px 0;padding:8px 0;border-top:1px solid #d9e3ef;border-bottom:1px solid #d9e3ef}
+#case-panel .case-pair{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}
+#case-panel .case-pair label{display:grid;gap:4px;min-width:0;flex:1 1 185px}
+#case-panel .case-pair select{width:100%;max-width:100%;min-width:0;font-size:13px}
+#case-panel .case-pair label:last-child{display:flex;align-items:center;flex:0 0 auto;height:32px;gap:4px}
+#case-panel .case-pair input[type=checkbox]{appearance:auto;width:15px;height:15px;min-width:0;padding:0;accent-color:#125ad0}
+#case-panel .case-delta{overflow:auto;max-height:300px}
+#case-panel .case-delta table{width:100%;table-layout:fixed;min-width:420px}
+#case-panel .case-delta tr>*{white-space:normal;overflow-wrap:anywhere;font-size:13px;text-align:left;padding:8px}
+#case-panel .case-delta thead th{position:sticky;top:0;background:#f2f5f9;z-index:1}
+#case-panel .case-delta td.case-changed{background:#f2f7ff;color:#1756ac;font-weight:500}

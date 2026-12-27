@@ -1,5 +1,5 @@
 /* 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
-import {checkedExport,downloadAllowed,exportCsv,flaggedPage,pickedRows,deadlineTotals,states,verbs,roles,splitEvidence,draft,bodyFor,pages,diff} from './desk-utils.js';
+import {deltas,checkedExport,downloadAllowed,exportCsv,flaggedPage,pickedRows,deadlineTotals,states,verbs,roles,splitEvidence,draft,bodyFor,pages,diff} from './desk-utils.js';
 
 /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
 export function attachDesk({request, guarded, status, schema, token, checkedPayload, format}) {
@@ -286,6 +286,66 @@ export function attachDesk({request, guarded, status, schema, token, checkedPayl
 
 
   /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  /** 原始核算版本差异，不更改复核依据。上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  function comparison(events){
+    const history=events.filter(v=>v.evidence)
+    if(history.length<2)return
+    const pane=el('section','','case-compare'),tools=el('div','','case-pair')
+    const select=(label,index)=>{
+      const outer=el('label',label),box=el('select')
+      history.forEach((v,i)=>box.add(new Option('V'+v.revision+' · '+verbs[v.action_code]+' / '+v.actor_name,String(i))))
+      box.value=String(index)
+      outer.append(box)
+      tools.append(outer)
+      return box
+    }
+    const a=select('对照版本',history.length-2),b=select('核对版本',history.length-1)
+    const toggle=el('input'),label=el('label','只看变化')
+    toggle.type='checkbox'
+    toggle.checked=true
+    label.prepend(toggle)
+    tools.append(label)
+    const output=el('div','','case-delta'),info=el('p','','case-subtle')
+    info.setAttribute('role','status')
+    pane.append(el('h3','版本对照'),el('p',desk.proof,'case-subtle'),tools,info,output)
+    content.append(pane)
+    function update(){
+      output.replaceChildren()
+      if(+a.value>=+b.value){info.textContent='核对版本应晚于对照版本';return}
+      try{
+        const x=history[a.value],y=history[b.value]
+        const values=deltas(schema().fields,desk.fixed,x.evidence,y.evidence)
+        drawComparison(output,info,x,y,values,toggle.checked)
+      }catch(e){info.textContent=e.message}
+    }
+    tools.onchange=update
+    update()
+  }
+
+
+  /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  function drawComparison(output,info,x,y,values,onlyChanges){
+    const changes=values.filter(f=>f.changed)
+    const fixed=changes.filter(f=>f.fixed)
+    const state=obj=>({PASS:'满足',HOLD:'暂不满足',REVIEW:'需复核'})[obj.decision]||'未标注'
+    info.textContent=state(x.evidence)+' → '+state(y.evidence)+'　变化 '+changes.length+' 项'+(fixed.length?'，其中固定口径变更 '+fixed.length+' 项，请核对原始记录':'')
+    const visible=onlyChanges?changes:values
+    if(!visible.length){output.append(el('p','两个版本输入一致'));return}
+    const table=el('table'),head=el('thead'),body=el('tbody'),tr=el('tr')
+    for(const text of ['核对字段','V'+x.revision,'V'+y.revision,'结果'])tr.append(el('th',text))
+    head.append(tr)
+    for(const f of visible){
+      const line=el('tr')
+      line.append(el('th',f.label),el('td',f.before),el('td',f.after,f.changed?'case-changed':''),
+        el('td',f.fixed?(f.changed?'口径变化':'固定项'):f.changed?'已变化':'相同'))
+      body.append(line)
+    }
+    table.append(head,body)
+    output.append(table)
+  }
+
+
+  /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
   function register(id) {
     if (!session) return;
     const payload = checkedPayload();
@@ -357,6 +417,7 @@ export function attachDesk({request, guarded, status, schema, token, checkedPayl
       list.append(li);
     }
     content.append(list);
+    comparison(data.events);
     const editing=data.actions.includes('SUBMIT');
     content.append(el('h3',editing?'修正业务数据':'输入核对'));
     if (editing)content.append(el('p','保留原编号、核对日期和固定口径，条件满足后才能提交复核。','case-subtle'));

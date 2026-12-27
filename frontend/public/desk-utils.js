@@ -146,3 +146,17 @@ export async function checkedExport(anchor,readPage) {
   }
   return items
 }
+
+/* 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+/** 十进制按字符串精确比较，不舍入金额、长整型及百分比。上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+export function deltas(fields,fixed,first,last) {
+  const norm=(f,s)=>f.type==='NUMBER'&&/^\d+(\.\d+)?$/.test(s)?
+    s.replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''):s
+  if(!first?.input||!last?.input||!fields?.length)throw new Error('缺少核算依据')
+  return fields.map(f=>{
+    if(!Object.hasOwn(first.input,f.key)||!Object.hasOwn(last.input,f.key)||first.input[f.key]==null||last.input[f.key]==null)
+      throw new Error('历史版本缺少字段：'+f.label)
+    const before=String(first.input[f.key]),after=String(last.input[f.key])
+    return {key:f.key,label:f.label,before,after,fixed:f.key==='id'||fixed.includes(f.key),changed:norm(f,before)!==norm(f,after)}
+  })
+}
